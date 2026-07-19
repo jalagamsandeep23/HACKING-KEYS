@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; font-family: 'Arial', sans-serif; }
+        
+        /* 3D Flying Rocks Background */
+        .scene { position: fixed; width: 100%; height: 100%; z-index: 0; perspective: 1000px; }
+        .rock { position: absolute; background: #444; border: 2px solid #666; border-radius: 10px; box-shadow: inset 0 0 10px #000; animation: fly 15s linear infinite; }
+        @keyframes fly { 
+            0% { transform: translateZ(-1000px) rotate(0deg); opacity: 0; } 
+            50% { opacity: 1; } 
+            100% { transform: translateZ(1000px) rotate(360deg); opacity: 0; } 
+        }
+
+        /* UI Containers - Modern "Cyber" Style */
+        .container { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; }
+        #loginBox { background: rgba(0, 0, 0, 0.7); padding: 40px; border-radius: 20px; border: 2px solid #00ffcc; box-shadow: 0 0 20px #00ffcc; text-align: center; width: 350px; backdrop-filter: blur(10px); }
+        
+        input { width: 100%; padding: 15px; background: #111; border: 2px solid #00ffcc; border-radius: 10px; color: #00ffcc; margin-bottom: 20px; outline: none; box-sizing: border-box; font-size: 1.2rem; }
+        button { background: #00ffcc; color: #000; border: none; padding: 15px; border-radius: 10px; cursor: pointer; font-weight: bold; width: 100%; text-transform: uppercase; font-size: 1rem; }
+        
+        #successScreen { display: none; text-align: center; font-size: 3rem; font-weight: 900; letter-spacing: 5px; }
+        .line { margin-bottom: 25px; }
+        .char { display: inline-block; opacity: 0; animation: fadeIn 0.8s forwards; }
+        @keyframes fadeIn { to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="scene" id="scene"></div>
+
+    <div class="container">
+        <div id="loginBox">
+            <h2 style="color: #00ffcc; margin-top: 0;">SECURE ACCESS</h2>
+            <input type="password" id="passwordField" placeholder="Enter the password" autocomplete="off">
+            <button onclick="verifyRhythm()">VERIFY IDENTITY</button>
+            <div id="result" style="margin-top: 15px; color: #ff0055; font-weight: bold;"></div>
+        </div>
+
+        <div id="successScreen"></div>
+    </div>
+
+    <script>
+        // Generate flying rocks
+        const scene = document.getElementById('scene');
+        for(let i=0; i<20; i++) {
+            const r = document.createElement('div');
+            r.className = 'rock';
+            r.style.width = r.style.height = (Math.random()*80+40) + 'px';
+            r.style.left = Math.random()*100 + '%';
+            r.style.top = Math.random()*100 + '%';
+            r.style.animationDelay = (i * 0.7) + 's';
+            scene.appendChild(r);
+        }
+
+        let keyTimes = [];
+        const passwordField = document.getElementById('passwordField');
+        const loginBox = document.getElementById('loginBox');
+        const successScreen = document.getElementById('successScreen');
+        const colors = ['#00ffcc', '#ffffff', '#00ccff', '#00ffcc'];
+
+        passwordField.addEventListener('keydown', (e) => {
+            if (e.key.length === 1) keyTimes.push(performance.now());
+            else if (e.key === 'Backspace') keyTimes.pop();
+        });
+
+        function verifyRhythm() {
+            if (passwordField.value.length !== 6) return;
+            let intervals = [];
+            for (let i = 1; i < keyTimes.length; i++) intervals.push((keyTimes[i] - keyTimes[i-1]) / 1000);
+            const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+
+            if (avg >= 1.0 && avg <= 3.0) {
+                loginBox.style.display = 'none';
+                showSuccess();
+            } else {
+                document.getElementById('result').innerText = 'ACCESS DENIED';
+                keyTimes = [];
+            }
+        }
+
+        function createTextLine(text, delayOffset) {
+            const line = document.createElement('div');
+            line.className = 'line';
+            text.split('').forEach((char, i) => {
+                if (char === ' ') {
+                    const space = document.createElement('span');
+                    space.innerHTML = '&nbsp;';
+                    space.style.display = 'inline-block';
+                    space.style.width = '20px';
+                    line.appendChild(space);
+                } else {
+                    const span = document.createElement('span');
+                    span.textContent = char;
+                    span.className = 'char';
+                    span.style.color = colors[i % colors.length];
+                    span.style.textShadow = `0 0 15px ${colors[i % colors.length]}`;
+                    span.style.animationDelay = (delayOffset + i * 0.08) + "s";
+                    line.appendChild(span);
+                }
+            });
+            return line;
+        }
+
+        function showSuccess() {
+            successScreen.style.display = 'block';
+            successScreen.appendChild(createTextLine("CREATED BY", 0));
+            successScreen.appendChild(createTextLine("JALAGAM VENKATA NAGA SANDEEP", 1.5));
+        }
+    </script>
+</body>
+</html>
